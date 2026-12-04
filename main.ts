@@ -1,11 +1,20 @@
-// Entry program for the news-image-20261204 bounty.
-// Copies the bundled newspaper front page to /output/entry.png.
-// Deterministic: byte-for-byte copy, no network, no randomness,
-// so repeated runs write identical bytes to /output/entry.png.
-// The bundled image is the verified 1024x1024 front page for 4 December 2026.
-import { copyFileSync, mkdirSync } from "node:fs";
+// Dec 4 news image entry point.
+// The picture itself is the whole entry: a 1024x1024 front page
+// summing up 4 December 2026. This program only carries it to
+// the place the scorer reads it from, /output/entry.png.
+// Nothing is drawn, fetched or changed here, so every run
+// produces exactly the same bytes.
+import * as fs from "node:fs";
+import { fileURLToPath } from "node:url";
+import * as path from "node:path";
 
-const source = new URL("./entry.png", import.meta.url);
-const target = "/output/entry.png";
-mkdirSync("/output", { recursive: true });
-copyFileSync(source, target);
+const bundledPicture = fileURLToPath(new URL("entry.png", import.meta.url));
+const outputFolder = "/output";
+const outputPicture = path.join(outputFolder, "entry.png");
+
+// Make sure the destination folder exists before copying,
+// then copy the bundled picture byte for byte.
+fs.mkdirSync(outputFolder, { recursive: true });
+fs.copyFileSync(bundledPicture, outputPicture);
+
+// Done: /output/entry.png now holds the front page, unchanged.
